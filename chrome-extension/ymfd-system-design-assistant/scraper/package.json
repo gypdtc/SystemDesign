@@ -1,0 +1,25 @@
+{
+  "name": "ymfd-system-design-assistant-scraper",
+  "version": "1.0.0",
+  "description": "A web scraper for fetching system design posts from 1亩3分地.",
+  "main": "src/crawler.ts",
+  "scripts": {
+    "start": "ts-node src/crawler.ts",
+    "build": "tsc",
+    "test": "jest"
+  },
+  "dependencies": {
+    "axios": "^0.21.1",
+    "cheerio": "^1.0.0-rc.10",
+    "typescript": "^4.4.3"
+  },
+  "devDependencies": {
+    "ts-node": "^10.4.0",
+    "jest": "^27.0.6",
+    "@types/jest": "^27.0.2",
+    "@types/node": "^16.11.7"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

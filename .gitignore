@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+dist/
+dist-tsc/
+
+# Credentials
+service-account-key.json
+*.pem
+*.key
+.env
+.env.*
+
+# OS generated files
+.DS_Store
+Thumbs.db

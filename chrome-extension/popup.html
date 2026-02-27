@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Save to GitHub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Save to GitHub</h2>
+
+    <label>Owner (username or org)</label>
+    <input id="owner" placeholder="owner" />
+
+    <label>Repo</label>
+    <input id="repo" placeholder="repository" />
+
+    <label>Path (e.g. folder/file.js)</label>
+    <input id="path" placeholder="path/to/file.js" />
+
+    <label>Commit message</label>
+    <input id="message" placeholder="Add file from extension" />
+
+    <label>GitHub Token (personal access token)</label>
+    <input id="token" type="password" placeholder="ghp_..." />
+    <label><input id="saveToken" type="checkbox" /> Save token locally</label>
+
+    <label>Code</label>
+    <textarea id="code" rows="10" placeholder="Paste code here..."></textarea>
+
+    <button id="save">Save to GitHub</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

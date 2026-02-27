@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Save to GitHub",
+  "version": "0.1",
+  "description": "Save code snippets to a GitHub repo from the popup.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.github.com/*"],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
