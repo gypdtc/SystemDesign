@@ -2,23 +2,30 @@
   "name": "ymfd-system-design-assistant",
   "version": "1.0.0",
   "description": "A system design assistant that captures screenshots and analyzes posts from 1亩3分地.",
-  "main": "src/index.ts",
+  "main": "dist/index.js",
   "scripts": {
-    "start": "ts-node src/index.ts",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
     "build": "tsc",
     "test": "jest"
   },
   "dependencies": {
-    "express": "^4.17.1",
+    "@google/generative-ai": "^0.24.1",
+    "@types/cors": "^2.8.19",
+    "@types/pg": "^8.16.0",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^27.0.0",
+    "@types/node": "^18.19.130",
     "axios": "^0.21.1",
-    "typescript": "^4.3.2",
-    "dotenv": "^10.0.0"
+    "cors": "^2.8.6",
+    "dotenv": "^10.0.0",
+    "express": "^4.17.1",
+    "pg": "^8.19.0",
+    "typescript": "^5.9.3",
+    "ts-node": "^10.0.0"
   },
   "devDependencies": {
-    "ts-node": "^10.0.0",
-    "jest": "^27.0.0",
-    "@types/jest": "^27.0.0",
-    "@types/node": "^14.14.37"
+    "jest": "^27.0.0"
   },
   "engines": {
     "node": ">=14.0.0"

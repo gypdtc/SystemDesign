@@ -1,51 +1,62 @@
 import React, { useState } from 'react';
 
 const Popup = () => {
-    const [screenshot, setScreenshot] = useState(null);
-    const [posts, setPosts] = useState([]);
+    const [screenshot, setScreenshot] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     const handleScreenshot = async () => {
         setLoading(true);
         setError(null);
+        setSuccessMsg(null);
+        setScreenshot(null);
         try {
+            // Get active tab URL
+            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+            const url = tab.url || 'Unknown URL';
+
             // Capture the screenshot
             const img = await chrome.tabs.captureVisibleTab();
             setScreenshot(img);
 
-            // Fetch posts related to system design
-            const response = await fetch('http://localhost:5000/api/posts'); // Adjust the URL as needed
+            // Send screenshot to backend
+            const response = await fetch('https://server-1027452645328.us-central1.run.app/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    screenshotBase64: img,
+                    url: url,
+                    timestamp: new Date().toISOString()
+                })
+            });
             const data = await response.json();
-            setPosts(data);
-        } catch (err) {
-            setError('Failed to fetch data');
+
+            if (data.success) {
+                setSuccessMsg('Analysis successful and saved!');
+            } else {
+                setError('Backend returned error: ' + (data.message || 'Unknown'));
+            }
+        } catch (err: any) {
+            setError('Failed to process: ' + err.message);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleInteraction = (post) => {
-        // Logic for interacting with the user regarding the selected post
-        // This could involve showing a modal or another UI element
-        console.log('Interacting with post:', post);
-    };
-
     return (
-        <div>
-            <h1>System Design Assistant</h1>
-            <button onClick={handleScreenshot} disabled={loading}>
-                {loading ? 'Loading...' : 'Capture Screenshot and Fetch Posts'}
+        <div style={{ padding: '15px', width: '300px' }}>
+            <h2>System Design Assistant</h2>
+            <button
+                onClick={handleScreenshot}
+                disabled={loading}
+                style={{ padding: '10px', width: '100%', cursor: 'pointer' }}
+            >
+                {loading ? 'Analyzing...' : 'Capture & Analyze'}
             </button>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            {screenshot && <img src={screenshot} alt="Screenshot" />}
-            <ul>
-                {posts.map((post, index) => (
-                    <li key={index} onClick={() => handleInteraction(post)}>
-                        {post.title}
-                    </li>
-                ))}
-            </ul>
+            {error && <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>}
+            {successMsg && <p style={{ color: 'green', marginTop: '10px' }}>{successMsg}</p>}
+            {screenshot && <img src={screenshot} alt="Screenshot" style={{ width: '100%', marginTop: '10px', border: '1px solid #ccc' }} />}
         </div>
     );
 };

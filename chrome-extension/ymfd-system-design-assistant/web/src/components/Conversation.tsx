@@ -1,53 +1,99 @@
 import React, { useState, useEffect } from 'react';
 
+interface AnalysisResult {
+    id: number;
+    url: string;
+    questions: string[];
+    solutions: string[];
+    screenshot_date: string;
+    created_at: string;
+}
+
 const Conversation: React.FC = () => {
-    const [messages, setMessages] = useState<string[]>([]);
-    const [input, setInput] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
-
-    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setInput(event.target.value);
-    };
-
-    const handleSendMessage = async () => {
-        if (!input.trim()) return;
-
-        setMessages((prev) => [...prev, `User: ${input}`]);
-        setLoading(true);
-
-        // Simulate sending the message to the server and getting a response
-        const response = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ message: input }),
-        });
-
-        const data = await response.json();
-        setMessages((prev) => [...prev, `Assistant: ${data.response}`]);
-        setInput('');
-        setLoading(false);
-    };
+    const [results, setResults] = useState<AnalysisResult[]>([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        // Scroll to the bottom of the conversation
-        const conversationElement = document.getElementById('conversation');
-        if (conversationElement) {
-            conversationElement.scrollTop = conversationElement.scrollHeight;
-        }
-    }, [messages]);
+        const fetchResults = async () => {
+            try {
+                // Adjust port if necessary
+                const response = await fetch('https://server-1027452645328.us-central1.run.app/api/posts');
+                if (!response.ok) throw new Error('Network response was not ok');
+                const data = await response.json();
+                if (data.success) {
+                    setResults(data.data);
+                } else {
+                    setError('Failed to fetch data');
+                }
+            } catch (error) {
+                if (error instanceof Error) {
+                    setError(error.message);
+                } else {
+                    setError('Unknown error');
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchResults();
+    }, []);
+
+    const filteredResults = results.filter(res => {
+        const textToSearch = (res.questions.join(' ') + ' ' + res.solutions.join(' ')).toLowerCase();
+        return textToSearch.includes(searchTerm.toLowerCase());
+    });
 
     return (
-        <div>
-            <div id="conversation" style={{ height: '400px', overflowY: 'scroll', border: '1px solid #ccc', padding: '10px' }}>
-                {messages.map((msg, index) => (
-                    <div key={index}>{msg}</div>
-                ))}
-                {loading && <div>Loading...</div>}
+        <div style={{ maxWidth: '800px', margin: '0 auto', fontFamily: 'sans-serif' }}>
+            <div style={{ marginBottom: '20px' }}>
+                <input
+                    type="text"
+                    placeholder="Search questions or solutions..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    style={{ width: '100%', padding: '10px', fontSize: '16px', borderRadius: '4px', border: '1px solid #ccc' }}
+                />
             </div>
-            <input type="text" value={input} onChange={handleInputChange} />
-            <button onClick={handleSendMessage}>Send</button>
+
+            {loading && <div>Loading analysis results...</div>}
+            {error && <div style={{ color: 'red' }}>Error: {error}</div>}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {filteredResults.map((res) => (
+                    <div key={res.id} style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '20px', backgroundColor: '#f9f9f9' }}>
+                        <h3 style={{ marginTop: 0 }}>Source: <a href={res.url} target="_blank" rel="noreferrer" style={{ fontSize: '14px', wordBreak: 'break-all' }}>{res.url}</a></h3>
+                        <div style={{ fontSize: '12px', color: '#666', marginBottom: '15px' }}>
+                            Screenshot Date: {new Date(res.screenshot_date).toLocaleString()}
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '20px' }}>
+                            <div style={{ flex: 1 }}>
+                                <h4>Questions</h4>
+                                <ul style={{ paddingLeft: '20px' }}>
+                                    {res.questions.map((q, idx) => (
+                                        <li key={idx} style={{ marginBottom: '10px' }}>{q}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div style={{ flex: 1 }}>
+                                <h4>Solutions / Thoughts</h4>
+                                <ul style={{ paddingLeft: '20px' }}>
+                                    {res.solutions.map((s, idx) => (
+                                        <li key={idx} style={{ marginBottom: '10px' }}>{s}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+
+                {!loading && filteredResults.length === 0 && (
+                    <div style={{ textAlign: 'center', color: '#888' }}>No results found.</div>
+                )}
+            </div>
         </div>
     );
 };
